@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
+import Script from "next/script"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import "./globals.css"
 
@@ -21,6 +22,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <TooltipProvider>{children}</TooltipProvider>
+        <Script
+          src="https://app.showbugai.com/sdk/loader.js"
+          data-key="pk_NOCHbNAXbkGGMSXzJZvdxrXA"
+          data-api="https://api.showbugai.com"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   )
