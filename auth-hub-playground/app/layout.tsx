@@ -14,6 +14,12 @@ export const metadata: Metadata = {
 
 const themeScript = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`
 
+// Showbug "Report a problem" widget. Both values come from the project page in the
+// Showbug dashboard. NEXT_PUBLIC_ values are inlined at build time, so set them before
+// building (see README, "Showbug widget"). No key, no widget.
+const showbugKey = process.env.NEXT_PUBLIC_SHOWBUG_KEY
+const showbugApi = process.env.NEXT_PUBLIC_SHOWBUG_API
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
@@ -22,12 +28,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <TooltipProvider>{children}</TooltipProvider>
-        <Script
-          src="https://app.showbugai.com/sdk/loader.js"
-          data-key="pk_NOCHbNAXbkGGMSXzJZvdxrXA"
-          data-api="https://api.showbugai.com"
-          strategy="afterInteractive"
-        />
+        {showbugKey ? (
+          <Script
+            src="https://app.showbugai.com/sdk/loader.js"
+            data-key={showbugKey}
+            data-api={showbugApi}
+            strategy="afterInteractive"
+          />
+        ) : null}
       </body>
     </html>
   )

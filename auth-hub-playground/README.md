@@ -29,6 +29,23 @@ bun run build
 - `lib/engine.test.ts`: tests mirroring `auth-hub-lab/tests/test_flow.py` plus mission paths.
 - `components/playground/*`: UI. `components/ui/*`: shadcn components.
 
+## Showbug widget
+
+The "Report a problem" button is the [Showbug](https://app.showbugai.com/docs) widget, loaded in `app/layout.tsx`. Its settings come from the environment, not the code:
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SHOWBUG_KEY` | The project's public key (`pk_...`), from the project page in the Showbug dashboard. Unset or empty: the widget is not rendered. |
+| `NEXT_PUBLIC_SHOWBUG_API` | The API address from the same snippet (`data-api`). Unset: the attribute is left out and the loader uses its documented default, the script's own origin. |
+
+The key is public (it ships in the page). What protects it is the project's list of allowed origins in Showbug, so a local run or a Vercel preview only works if its origin is listed there.
+
+`NEXT_PUBLIC_` variables are inlined at build time, so a change needs a new build or redeploy.
+
+- Local: `cp .env.example .env.local` and fill in the values. `.env.local` is gitignored.
+- Vercel: Project → Settings → Environment Variables, add both for Production (and Preview if previews should show the button), then redeploy. With the CLI: `vercel env add NEXT_PUBLIC_SHOWBUG_KEY production`, same for `NEXT_PUBLIC_SHOWBUG_API`.
+- GitHub Actions: the repo has no workflows. If one ever runs `bun run build`, store both as repository variables (Settings → Secrets and variables → Actions → Variables; they are public, so variables rather than secrets) and pass them with `env: NEXT_PUBLIC_SHOWBUG_KEY: ${{ vars.NEXT_PUBLIC_SHOWBUG_KEY }}`.
+
 ## Limits
 
 Simulated tokens, not RSA. No PKCE, key rotation or logout propagation yet (lab milestones M6 to M8). Auth0-specific behavior such as how `login_hint` drives Home Realm Discovery is modeled, not verified.
